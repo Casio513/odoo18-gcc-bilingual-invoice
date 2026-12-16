@@ -1,0 +1,524 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_gcc_bilingual" model="report.paperformat">
+        <field name="name">GCC Bilingual A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_bilingual_invoice" model="ir.actions.report">
+        <field name="name">GCC Bilingual Tax Invoice / فاتورة ضريبية</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gcc_bilingual_invoice.report_bilingual_invoice</field>
+        <field name="report_file">gcc_bilingual_invoice.report_bilingual_invoice</field>
+        <field name="print_report_name">(object._get_report_base_filename() or 'Invoice') + '_GCC_Bilingual'</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_gcc_bilingual"/>
+    </record>
+
+    <template id="report_bilingual_invoice_document">
+        <t t-call="web.basic_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang or 'en_US')"/>
+            <t t-set="company" t-value="o.company_id"/>
+            <t t-set="is_refund" t-value="o.move_type == 'out_refund'"/>
+            <t t-set="is_draft" t-value="o.state != 'posted'"/>
+            <t t-set="company_loc" t-value="', '.join([p for p in [company.city, company.country_id.name] if p])"/>
+            <t t-set="partner_loc" t-value="', '.join([p for p in [o.partner_id.city, o.partner_id.country_id.name] if p])"/>
+
+            <div class="page gcc-invoice-page" style="font-family: 'DejaVu Sans', 'Amiri', 'Noto Sans Arabic', sans-serif; color: #1e293b; font-size: 11px; line-height: 1.45;">
+                <style type="text/css">
+                    .gcc-invoice-page {
+                        width: 100%;
+                    }
+                    .gcc-invoice-page table,
+                    .gcc-invoice-page tr,
+                    .gcc-invoice-page td,
+                    .gcc-invoice-page th {
+                        border: none !important;
+                    }
+                    .gcc-rtl {
+                        direction: rtl;
+                        unicode-bidi: embed;
+                        text-align: right;
+                    }
+                    .gcc-banner {
+                        width: 100%;
+                        border-collapse: collapse;
+                        background-color: #0f2942;
+                        color: #ffffff;
+                        border-bottom: 4px solid #c89b3c !important;
+                        margin-bottom: 14px;
+                    }
+                    .gcc-banner td {
+                        padding: 14px 16px;
+                        vertical-align: middle;
+                    }
+                    .gcc-header-grid {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-bottom: 14px;
+                        border: 1px solid #cbd5e1 !important;
+                        background-color: #f8fafc;
+                    }
+                    .gcc-header-grid td {
+                        padding: 12px 14px;
+                        vertical-align: top;
+                    }
+                    .gcc-qr-box {
+                        background-color: #ffffff;
+                        border: 1px solid #cbd5e1;
+                        padding: 6px;
+                        display: inline-block;
+                        text-align: center;
+                    }
+                    .gcc-meta-grid {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-bottom: 16px;
+                    }
+                    .gcc-meta-card {
+                        border: 1px solid #cbd5e1 !important;
+                        background-color: #ffffff;
+                        padding: 10px 12px;
+                        vertical-align: top;
+                    }
+                    .gcc-card-title-wrap {
+                        border-bottom: 1px solid #e2e8f0;
+                        margin-bottom: 8px;
+                        padding-bottom: 5px;
+                    }
+                    .gcc-card-title {
+                        width: 100%;
+                        border-collapse: separate;
+                        border-spacing: 0;
+                    }
+                    .gcc-card-title td {
+                        padding: 2px 0;
+                        font-size: 10px;
+                        font-weight: bold;
+                        line-height: 1.6;
+                        color: #0f2942;
+                    }
+                    .gcc-card-title td.gcc-en-title {
+                        text-transform: uppercase;
+                        letter-spacing: 0.4px;
+                    }
+                    .gcc-kv-table {
+                        width: 100%;
+                        border-collapse: separate;
+                        border-spacing: 0;
+                    }
+                    .gcc-kv-table td {
+                        padding: 4px 2px;
+                        font-size: 10.5px;
+                        vertical-align: middle;
+                        border-bottom: 1px dotted #e2e8f0 !important;
+                    }
+                    .gcc-kv-table tr:last-child td {
+                        border-bottom: none !important;
+                    }
+                    .gcc-lines-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-bottom: 16px;
+                        border: 1px solid #cbd5e1 !important;
+                    }
+                    .gcc-lines-table thead th {
+                        background-color: #0f2942;
+                        color: #ffffff;
+                        padding: 8px 7px;
+                        font-size: 10px;
+                        font-weight: bold;
+                        vertical-align: middle;
+                    }
+                    .gcc-lines-table thead th .ar-sub {
+                        display: block;
+                        direction: rtl;
+                        unicode-bidi: embed;
+                        color: #f3d58d;
+                        font-weight: normal;
+                        font-size: 9.5px;
+                        margin-top: 2px;
+                    }
+                    .gcc-lines-table tbody tr {
+                        page-break-inside: avoid;
+                    }
+                    .gcc-lines-table tbody td {
+                        padding: 8px 7px;
+                        border-bottom: 1px solid #e2e8f0 !important;
+                        vertical-align: top;
+                        font-size: 10.5px;
+                    }
+                    .gcc-lines-table tbody tr.gcc-zebra td {
+                        background-color: #f8fafc;
+                    }
+                    .gcc-bottom-grid {
+                        width: 100%;
+                        border-collapse: collapse;
+                        page-break-inside: avoid;
+                        margin-bottom: 18px;
+                    }
+                    .gcc-totals-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        border: 1px solid #cbd5e1 !important;
+                    }
+                    .gcc-totals-table td {
+                        padding: 8px 10px;
+                        font-size: 10.5px;
+                        border-bottom: 1px solid #e2e8f0 !important;
+                        vertical-align: middle;
+                    }
+                    .gcc-totals-table tr.gcc-grand-total td {
+                        background-color: #0f2942;
+                        color: #ffffff;
+                        font-weight: bold;
+                        font-size: 11px;
+                        border-bottom: none !important;
+                        white-space: nowrap;
+                    }
+                    .gcc-note-box {
+                        border: 1px solid #cbd5e1;
+                        border-right: 4px solid #c89b3c;
+                        background-color: #fffdf7;
+                        padding: 10px 12px;
+                        margin-bottom: 10px;
+                    }
+                    .gcc-payref-box {
+                        border: 1px solid #e2e8f0;
+                        background-color: #f8fafc;
+                        padding: 7px 10px;
+                        font-size: 10px;
+                    }
+                    .gcc-footer {
+                        width: 100%;
+                        border-collapse: collapse;
+                        border-top: 1px solid #cbd5e1 !important;
+                        margin-top: 16px;
+                        font-size: 9px;
+                        color: #64748b;
+                    }
+                </style>
+
+                <!-- TOP BILINGUAL BANNER -->
+                <table class="gcc-banner o_ignore_layout_styling">
+                    <tr>
+                        <td style="width: 55%; text-align: left;">
+                            <div style="font-size: 20px; font-weight: bold; letter-spacing: 0.5px;">
+                                <t t-if="is_refund">TAX CREDIT NOTE</t>
+                                <t t-else="">TAX INVOICE</t>
+                            </div>
+                            <div style="font-size: 10px; color: #cbd5e1; margin-top: 2px;">
+                                <t t-if="is_draft">PROFORMA / DRAFT · </t>
+                                <span t-out="o.name or 'Draft'"/>
+                            </div>
+                        </td>
+                        <td style="width: 45%;" class="gcc-rtl">
+                            <div dir="rtl" style="font-size: 20px; font-weight: bold;">
+                                <t t-if="is_refund">إشعار دائن ضريبي</t>
+                                <t t-else="">فاتورة ضريبية</t>
+                            </div>
+                            <div dir="rtl" style="font-size: 10px; color: #f3d58d; margin-top: 2px;">
+                                <t t-if="is_draft">مسودة · </t>
+                                <span>متوافقة مع متطلبات المرحلة الأولى للزكاة والضريبة</span>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- SELLER INFO & ZATCA PHASE 1 QR BLOCK -->
+                <table class="gcc-header-grid o_ignore_layout_styling">
+                    <tr>
+                        <td style="width: 42%; border-right: 1px solid #e2e8f0 !important;">
+                            <div t-if="company.logo" style="margin-bottom: 8px;">
+                                <img t-att-src="image_data_uri(company.logo)" style="max-height: 40px; max-width: 160px;" alt="Company Logo"/>
+                            </div>
+                            <div style="font-size: 13px; font-weight: bold; color: #0f2942;" t-out="company.name"/>
+                            <div style="font-size: 10px; color: #475569; margin-top: 3px;">
+                                <div t-if="company.street" t-out="company.street"/>
+                                <div t-if="company_loc" t-out="company_loc"/>
+                                <div t-if="company.vat" style="margin-top: 5px; color: #0f2942;">
+                                    <strong>VAT / TRN:</strong> <span t-out="company.vat"/>
+                                </div>
+                                <div t-if="company.phone">
+                                    <strong>Tel:</strong> <span t-out="company.phone"/>
+                                </div>
+                                <div t-if="company.email">
+                                    <strong>Email:</strong> <span t-out="company.email"/>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width: 34%; border-right: 1px solid #e2e8f0 !important;" class="gcc-rtl">
+                            <div dir="rtl" style="font-size: 10px; font-weight: bold; color: #b58627; margin-bottom: 4px;">
+                                بيانات المورد
+                            </div>
+                            <div dir="rtl" style="font-size: 13px; font-weight: bold; color: #0f2942;" t-out="company.x_arabic_name or company.name"/>
+                            <div dir="rtl" style="font-size: 10px; color: #475569; margin-top: 6px; line-height: 1.65;">
+                                <div t-if="company.vat">
+                                    <strong>الرقم الضريبي:</strong>
+                                    <span style="direction: ltr; unicode-bidi: embed; color: #0f2942;" t-out="company.vat"/>
+                                </div>
+                                <div t-if="company_loc">
+                                    <strong>العنوان:</strong>
+                                    <span style="direction: ltr; unicode-bidi: embed;" t-out="company_loc"/>
+                                </div>
+                                <div t-if="company.phone">
+                                    <strong>الهاتف:</strong>
+                                    <span style="direction: ltr; unicode-bidi: embed;" t-out="company.phone"/>
+                                </div>
+                                <div t-if="company.email">
+                                    <strong>البريد الإلكتروني:</strong>
+                                    <span style="direction: ltr; unicode-bidi: embed;" t-out="company.email"/>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width: 24%; text-align: center; vertical-align: middle;">
+                            <t t-if="o.x_zatca_qr_image">
+                                <div class="gcc-qr-box">
+                                    <img
+                                        t-att-src="image_data_uri(o.x_zatca_qr_image)"
+                                        style="width: 96px; height: 96px; display: block; margin: 0 auto;"
+                                        alt="ZATCA Phase 1 QR Code"
+                                    />
+                                </div>
+                                <div style="font-size: 8.5px; font-weight: bold; color: #0f2942; margin-top: 5px;">
+                                    ZATCA Phase 1 QR
+                                </div>
+                                <div dir="rtl" style="font-size: 8.5px; color: #64748b;">
+                                    رمز الاستجابة السريعة
+                                </div>
+                            </t>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- CUSTOMER & INVOICE METADATA CARDS (EQUAL HEIGHT) -->
+                <table class="gcc-meta-grid o_ignore_layout_styling">
+                    <tr>
+                        <td class="gcc-meta-card" style="width: 49%;">
+                            <div class="gcc-card-title-wrap">
+                                <table class="gcc-card-title o_ignore_layout_styling">
+                                    <tr>
+                                        <td class="gcc-en-title" style="text-align: left;">Bill To (Customer)</td>
+                                        <td class="gcc-rtl"><span dir="rtl">بيانات العميل</span></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div t-if="o.x_arabic_customer_name" dir="rtl" class="gcc-rtl" style="font-size: 13px; font-weight: bold; color: #0f2942; margin-bottom: 4px;" t-out="o.x_arabic_customer_name"/>
+                            <div style="font-size: 11.5px; font-weight: bold; color: #1e293b;" t-out="o.partner_id.name"/>
+                            <div style="font-size: 10px; color: #475569; margin-top: 4px; line-height: 1.55;">
+                                <div t-if="o.partner_id.street" t-out="o.partner_id.street"/>
+                                <div t-if="partner_loc" t-out="partner_loc"/>
+                                <div t-if="o.partner_id.phone">
+                                    <strong>Tel:</strong> <span t-out="o.partner_id.phone"/>
+                                </div>
+                            </div>
+                            <div t-if="o.partner_id.vat" style="margin-top: 8px; padding-top: 5px; border-top: 1px dotted #e2e8f0;">
+                                <table class="o_ignore_layout_styling" style="width: 100%; border-collapse: separate; border-spacing: 0;">
+                                    <tr>
+                                        <td style="font-size: 10px; color: #0f2942; text-align: left; padding: 0;">
+                                            <strong>Customer VAT:</strong> <span t-out="o.partner_id.vat"/>
+                                        </td>
+                                        <td class="gcc-rtl" style="font-size: 10px; color: #475569; padding: 0;">
+                                            <span dir="rtl">الرقم الضريبي للعميل</span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                        <td style="width: 2%; padding: 0;"></td>
+                        <td class="gcc-meta-card" style="width: 49%;">
+                            <div class="gcc-card-title-wrap">
+                                <table class="gcc-card-title o_ignore_layout_styling">
+                                    <tr>
+                                        <td class="gcc-en-title" style="text-align: left;">Invoice Details</td>
+                                        <td class="gcc-rtl"><span dir="rtl">تفاصيل الفاتورة</span></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <table class="gcc-kv-table o_ignore_layout_styling">
+                                <tr>
+                                    <td style="width: 34%; color: #475569;">Invoice No.</td>
+                                    <td style="width: 34%; text-align: center; font-weight: bold; color: #0f2942;" t-out="o.name or 'Draft'"/>
+                                    <td style="width: 32%; color: #475569;" class="gcc-rtl"><span dir="rtl">رقم الفاتورة</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="color: #475569;">Issue Date</td>
+                                    <td style="text-align: center; font-weight: bold;" t-out="o.invoice_date" t-options='{"widget": "date"}'/>
+                                    <td style="color: #475569;" class="gcc-rtl"><span dir="rtl">تاريخ الإصدار</span></td>
+                                </tr>
+                                <tr t-if="o.invoice_date_due">
+                                    <td style="color: #475569;">Due Date</td>
+                                    <td style="text-align: center;" t-out="o.invoice_date_due" t-options='{"widget": "date"}'/>
+                                    <td style="color: #475569;" class="gcc-rtl"><span dir="rtl">تاريخ الاستحقاق</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="color: #475569;">Currency</td>
+                                    <td style="text-align: center;" t-out="o.currency_id.name"/>
+                                    <td style="color: #475569;" class="gcc-rtl"><span dir="rtl">العملة</span></td>
+                                </tr>
+                                <tr t-if="o.ref or o.invoice_origin">
+                                    <td style="color: #475569;">Reference</td>
+                                    <td style="text-align: center;" t-out="o.ref or o.invoice_origin"/>
+                                    <td style="color: #475569;" class="gcc-rtl"><span dir="rtl">المرجع</span></td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- BILINGUAL LINE ITEMS TABLE -->
+                <table class="gcc-lines-table o_ignore_layout_styling">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%; text-align: center;">
+                                #
+                                <span class="ar-sub" style="text-align: center;">م</span>
+                            </th>
+                            <th style="width: 37%; text-align: left;">
+                                Description
+                                <span class="ar-sub" style="text-align: left;">البيان / الوصف</span>
+                            </th>
+                            <th style="width: 10%; text-align: right;">
+                                Qty
+                                <span class="ar-sub">الكمية</span>
+                            </th>
+                            <th style="width: 12%; text-align: right;">
+                                Unit Price
+                                <span class="ar-sub">سعر الوحدة</span>
+                            </th>
+                            <th style="width: 12%; text-align: right;">
+                                Taxable
+                                <span class="ar-sub">قبل الضريبة</span>
+                            </th>
+                            <th style="width: 11%; text-align: right;">
+                                VAT
+                                <span class="ar-sub">الضريبة</span>
+                            </th>
+                            <th style="width: 13%; text-align: right;">
+                                Total
+                                <span class="ar-sub">الإجمالي</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="line_idx" t-value="0"/>
+                        <t t-foreach="o.invoice_line_ids" t-as="line">
+                            <t t-if="line.display_type == 'product'">
+                                <t t-set="line_idx" t-value="line_idx + 1"/>
+                                <t t-set="line_vat" t-value="line.price_total - line.price_subtotal"/>
+                                <tr t-att-class="'gcc-zebra' if (line_idx % 2 == 0) else ''">
+                                    <td style="text-align: center; color: #64748b;" t-out="line_idx"/>
+                                    <td style="text-align: left;">
+                                        <div style="font-weight: bold; color: #0f2942;" t-out="line.name"/>
+                                        <div t-if="line.tax_ids" style="font-size: 9px; color: #64748b; margin-top: 2px;" t-out="', '.join(line.tax_ids.mapped('name'))"/>
+                                    </td>
+                                    <td style="text-align: right; white-space: nowrap;">
+                                        <span t-out="line.quantity"/>
+                                        <span t-if="line.product_uom_id" style="font-size: 9px; color: #64748b;" t-out="line.product_uom_id.name"/>
+                                    </td>
+                                    <td style="text-align: right; white-space: nowrap;" t-out="line.price_unit" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    <td style="text-align: right; white-space: nowrap;" t-out="line.price_subtotal" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    <td style="text-align: right; white-space: nowrap;" t-out="line_vat" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    <td style="text-align: right; font-weight: bold; white-space: nowrap; color: #0f2942;" t-out="line.price_total" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </tr>
+                            </t>
+                            <t t-elif="line.display_type == 'line_section'">
+                                <tr style="background-color: #e2e8f0;">
+                                    <td colspan="7" style="font-weight: bold; color: #0f2942;" t-out="line.name"/>
+                                </tr>
+                            </t>
+                            <t t-elif="line.display_type == 'line_note'">
+                                <tr>
+                                    <td colspan="7" style="font-style: italic; color: #475569;" t-out="line.name"/>
+                                </tr>
+                            </t>
+                        </t>
+                    </tbody>
+                </table>
+
+                <!-- NOTES & TOTALS SUMMARY -->
+                <table class="gcc-bottom-grid o_ignore_layout_styling">
+                    <tr>
+                        <td style="width: 49%; vertical-align: top; padding: 0;">
+                            <div t-if="o.x_gcc_invoice_note_ar" class="gcc-note-box">
+                                <div class="gcc-card-title-wrap" style="margin-bottom: 6px;">
+                                    <table class="gcc-card-title o_ignore_layout_styling">
+                                        <tr>
+                                            <td class="gcc-en-title" style="text-align: left;">Invoice Notes</td>
+                                            <td class="gcc-rtl"><span dir="rtl">ملاحظات الفاتورة</span></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div dir="rtl" class="gcc-rtl" style="font-size: 11px; color: #1e293b; white-space: pre-line; line-height: 1.65;" t-out="o.x_gcc_invoice_note_ar"/>
+                            </div>
+                            <div t-if="o.payment_reference" class="gcc-payref-box">
+                                <table class="o_ignore_layout_styling" style="width: 100%; border-collapse: separate; border-spacing: 0;">
+                                    <tr>
+                                        <td style="color: #475569; padding: 0;"><strong>Payment Ref:</strong> <span t-out="o.payment_reference"/></td>
+                                        <td class="gcc-rtl" style="color: #475569; padding: 0;"><span dir="rtl">مرجع الدفع</span></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                        <td style="width: 2%; padding: 0;"></td>
+                        <td style="width: 49%; vertical-align: top; padding: 0;">
+                            <table class="gcc-totals-table o_ignore_layout_styling">
+                                <tr>
+                                    <td style="width: 37%; color: #475569; white-space: nowrap;">Subtotal (Excl. VAT)</td>
+                                    <td style="width: 37%; color: #475569; white-space: nowrap;" class="gcc-rtl"><span dir="rtl">الإجمالي قبل الضريبة</span></td>
+                                    <td style="width: 26%; text-align: right; font-weight: bold; white-space: nowrap;" t-out="o.amount_untaxed" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </tr>
+                                <tr>
+                                    <td style="color: #475569; white-space: nowrap;">Total VAT</td>
+                                    <td style="color: #475569; white-space: nowrap;" class="gcc-rtl"><span dir="rtl">ضريبة القيمة المضافة</span></td>
+                                    <td style="text-align: right; font-weight: bold; white-space: nowrap;" t-out="o.amount_tax" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </tr>
+                                <tr class="gcc-grand-total">
+                                    <td>Total (Incl. VAT)</td>
+                                    <td class="gcc-rtl"><span dir="rtl">الإجمالي شامل الضريبة</span></td>
+                                    <td style="text-align: right;" t-out="o.amount_total" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </tr>
+                                <tr t-if="o.state == 'posted' and o.amount_residual != o.amount_total">
+                                    <td style="color: #0f2942; font-weight: bold; white-space: nowrap;">Amount Due</td>
+                                    <td style="color: #0f2942; font-weight: bold; white-space: nowrap;" class="gcc-rtl"><span dir="rtl">المبلغ المستحق</span></td>
+                                    <td style="text-align: right; font-weight: bold; white-space: nowrap; color: #b91c1c;" t-out="o.amount_residual" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- COMPLIANCE FOOTER -->
+                <table class="gcc-footer o_ignore_layout_styling">
+                    <tr>
+                        <td style="width: 52%; text-align: left; padding-top: 8px;">
+                            Odoo 18 GCC Bilingual Invoice · ZATCA Phase 1 TLV QR
+                        </td>
+                        <td style="width: 48%; padding-top: 8px;" class="gcc-rtl">
+                            <span dir="rtl">فاتورة إلكترونية ثنائية اللغة · رمز QR وفقاً لمتطلبات المرحلة الأولى</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_bilingual_invoice">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="gcc_bilingual_invoice.report_bilingual_invoice_document" t-lang="o.partner_id.lang or 'en_US'"/>
+            </t>
+        </t>
+    </template>
+</odoo>

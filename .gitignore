@@ -1,0 +1,19 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Local Odoo / Postgres data volumes and logs
+pgdata/
+db_data/
+filestore/
+sessions/
+*.log
+.env
